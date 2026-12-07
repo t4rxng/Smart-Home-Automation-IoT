@@ -8,8 +8,8 @@
 :root{--bg:#070b14;--panel:#0f172a;--p2:#131c31;--bd:#1e293b;--tx:#f8fafc;--mt:#94a3b8;--gn:#10b981;--bl:#38bdf8;--rd:#f43f5e;--am:#f59e0b}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at top,#0f1b33 0%,var(--bg) 60%);color:var(--tx);padding:16px;min-height:100vh;display:flex;justify-content:center}
-.wrap{width:100%;max-width:800px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.wrap{width:100%;max-width:820px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .brand h1{font-size:19px;font-weight:700;background:linear-gradient(90deg,#f8fafc,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .brand p{font-size:12px;color:var(--mt);margin-top:2px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -17,6 +17,44 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 .pill.demo{background:rgba(245,158,11,.14);color:var(--am);border-color:rgba(245,158,11,.35)}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:bl 1.3s infinite}
 @keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Highlighted Interactive Demo Banner */
+.demo-bar{
+  background:linear-gradient(90deg,rgba(16,185,129,.14),rgba(56,189,248,.12));
+  border:1px solid rgba(16,185,129,.45);
+  border-radius:14px;
+  padding:12px 16px;
+  margin-bottom:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.demo-guide{display:flex;flex-direction:column;gap:3px}
+.demo-guide strong{font-size:14px;color:#f8fafc}
+.demo-guide span{font-size:12.5px;color:#cbd5e1}
+.sim-hero-btn{
+  background:linear-gradient(135deg,#10b981,#059669);
+  color:#04130d;
+  border:none;
+  padding:12px 20px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(16,185,129,.35);
+  transition:transform .15s,background .2s;
+  white-space:nowrap;
+}
+.sim-hero-btn:hover{transform:translateY(-1px)}
+.sim-hero-btn:active{transform:scale(.97)}
+.sim-hero-btn.in-room{
+  background:linear-gradient(135deg,#f43f5e,#e11d48);
+  color:#fff;
+  box-shadow:0 4px 16px rgba(244,63,94,.35);
+}
+
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-bottom:12px}
 .bot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:660px){.hero,.bot{grid-template-columns:1fr}}
@@ -47,8 +85,7 @@ canvas{width:100%;height:135px;background:#080d19;border:1px solid var(--bd);bor
 .feed{height:135px;overflow-y:auto;background:#080d19;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.55}
 .li{display:flex;gap:7px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
 .ts{color:#64748b;flex-shrink:0}
-.mbtn{background:var(--p2);border:1px solid var(--bd);color:var(--mt);font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer}
-.mbtn.sim-on{border-color:var(--gn);color:var(--gn)}
+.mbtn{background:var(--p2);border:1px solid var(--bd);color:var(--mt);font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer}
 .ft{text-align:center;font-size:11px;color:#64748b;margin-top:12px}
 </style>
 </head>
@@ -60,11 +97,20 @@ canvas{width:100%;height:135px;background:#080d19;border:1px solid var(--bd);bor
       <p>Autonomous Occupancy Power Control &bull; GNIOT CSE (AID151)</p>
     </div>
     <div class="row">
-      <button class="mbtn" id="simBtn" onclick="togSimPerson()">Simulate: Enter Room</button>
       <button class="mbtn" id="pBtn" onclick="togProf()">Load: Hostel (80W)</button>
       <div id="cPill" class="pill demo"><span class="dot"></span><span id="cTxt">WEB DEMO</span></div>
     </div>
   </div>
+
+  <!-- Prominent Callout Banner with Large Button -->
+  <div class="demo-bar" id="demoBar">
+    <div class="demo-guide">
+      <strong id="guideTitle">Interactive Simulation: Test Human Presence</strong>
+      <span id="guideSub">Click the button on the right to simulate walking into the room and watch the radar trigger the fan &amp; light &rarr;</span>
+    </div>
+    <button class="sim-hero-btn" id="simBtn" onclick="togSimPerson()">Simulate: Enter Room</button>
+  </div>
+
   <div class="hero">
     <div class="card">
       <div class="ch"><span class="ct">Live Room Simulation</span><span id="bTag" class="tag">Scanning...</span></div>
@@ -154,8 +200,19 @@ function togSimPerson() {
   }
   simState.radar = !simState.radar;
   var btn = document.getElementById("simBtn");
-  btn.textContent = simState.radar ? "Simulate: Leave Room" : "Simulate: Enter Room";
-  btn.className = simState.radar ? "mbtn sim-on" : "mbtn";
+  var gTitle = document.getElementById("guideTitle");
+  var gSub = document.getElementById("guideSub");
+  if (simState.radar) {
+    btn.textContent = "Simulate: Leave Room";
+    btn.className = "sim-hero-btn in-room";
+    gTitle.textContent = "Person Inside Room (24GHz Radar Locked)";
+    gSub.textContent = "Click the red button to leave the room and test automatic idle power cutoff \u2192";
+  } else {
+    btn.textContent = "Simulate: Enter Room";
+    btn.className = "sim-hero-btn";
+    gTitle.textContent = "Interactive Simulation: Test Human Presence";
+    gSub.textContent = "Click the green button to simulate walking into the room and watch the radar trigger the fan & light \u2192";
+  }
   stepDemo();
 }
 
@@ -211,6 +268,7 @@ function updateUI(d, isLiveHardware) {
   if (isLiveHardware) {
     pill.className = "pill";
     cTxt.textContent = "ESP32 LIVE";
+    document.getElementById("demoBar").style.display = "none";
   } else {
     pill.className = "pill demo";
     cTxt.textContent = "WEB DEMO";
